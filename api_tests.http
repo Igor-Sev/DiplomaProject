@@ -1,0 +1,41 @@
+### ПЕРЕМЕННЫЕ (для удобства)
+@gateway = http://localhost:8080
+@news_id = 1
+
+### 1. ПОЛУЧИТЬ СПИСОК НОВОСТЕЙ (Проброс в News Service)
+# Проверяем поиск (s) и пагинацию (page)
+GET {{gateway}}/news?s=Россия&page=1
+X-Request-ID: req-001
+
+###
+
+### 2. ПОЛУЧИТЬ ДЕТАЛИ + КОММЕНТАРИИ (Агрегация)
+# Gateway параллельно опросит News и Comments сервисы
+GET {{gateway}}/news/detail?id={{news_id}}
+X-Request-ID: req-002
+
+###
+
+### 3. ДОБАВИТЬ ХОРОШИЙ КОММЕНТАРИЙ
+# Пройдет через Censor (8083) в Comments (8081)
+POST {{gateway}}/news/comment
+Content-Type: application/json
+X-Request-ID: req-003
+
+{
+    "news_id": {{news_id}},
+    "content": "Это отличная новость! Всё работает."
+}
+
+###
+
+### 4. ДОБАВИТЬ ПЛОХОЙ КОММЕНТАРИЙ (Должен быть 400 Bad Request)
+# Censor Service должен найти слово 'qwerty' и заблокировать
+POST {{gateway}}/news/comment
+Content-Type: application/json
+X-Request-ID: req-004
+
+{
+    "news_id": {{news_id}},
+    "content": "Тут запрещенное слово qwerty"
+}

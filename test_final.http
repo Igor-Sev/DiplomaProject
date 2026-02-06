@@ -1,0 +1,42 @@
+### ПЕРЕМЕННЫЕ
+@gateway = http://localhost:8080
+@news_id = 1
+
+### ТЕСТ 1: Получение списка новостей (Этап 5 и 8)
+# Проверяем поиск (s) и проброс параметров в News Service
+GET {{gateway}}/news?s=&page=1
+X-Request-ID: req-list-001
+
+###
+
+### ТЕСТ 2: Агрегация данных (Этап 3)
+# Gateway параллельно опрашивает News (8082) и Comments (8081)
+# Ожидаем JSON с полями "news" и "comments"
+GET {{gateway}}/news/detail?id={{news_id}}
+X-Request-ID: req-detail-002
+
+###
+
+### ТЕСТ 3: Добавление чистого комментария (Этап 4, 6, 7)
+# Замени старое тело запроса на это:
+POST {{gateway}}/news/comment
+Content-Type: application/json
+X-Request-ID: req-comment-ok-003
+
+{
+    "news_id": 1,
+    "content": "Good news everyone"
+}
+
+###
+
+### ТЕСТ 4: Проверка работы Цензуры (Этап 6)
+# Должен вернуть 400 Bad Request из-за слова 'qwerty'
+POST {{gateway}}/news/comment
+Content-Type: application/json
+X-Request-ID: req-comment-block-004
+
+{
+    "news_id": {{news_id}},
+    "content": "Этот комментарий содержит мат qwerty"
+}
